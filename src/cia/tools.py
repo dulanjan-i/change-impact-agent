@@ -22,7 +22,7 @@ MAX_ITEMS = 25          # per category / list
 MAX_LINKS = 40          # per direction in describe()
 MAX_SPARQL_ROWS = 100
 MAX_PATH_HOPS = 8
-_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_ID = re.compile(r"^(?:([A-Za-z]+):)?([A-Za-z0-9][A-Za-z0-9._-]{0,63})$")  # optional "Type:" prefix
 
 # Which systems each impact category's path crosses (static, from the ontology chain).
 CATEGORY_SOURCES = {
@@ -46,26 +46,28 @@ def _short(uri) -> str:
     return str(uri).split("#")[-1]
 
 
-def _check_id(value: str, what: str = "id") -> str:
+def _check_id(value: str, what: str = "id") -> tuple[str | None, str]:
+    """Returns (type_prefix_or_None, id). 'Part:L-0002' -> ('Part', 'L-0002')."""
     value = (value or "").strip()
-    if not _ID.match(value):
+    m = _ID.match(value)
+    if not m:
         raise ToolError(f"'{value}' is not a valid {what}. Use find_entity(text) to look up the exact id first.")
-    return value
+    return m.group(1), m.group(2)
 
 
 class Tools:
     def __init__(self, graph: Graph):
         self.g = graph
-        self.by_id: dict[str, URIRef] = {}
+        self.by_id: dict[str, list[URIRef]] = {}  # ids are NOT unique across types (part L-0002 vs lot L-0002)
         self.info: dict[URIRef, dict] = {}
         for s, ident in graph.subject_objects(CIA.identifier):
             types = [_short(t) for t in graph.objects(s, RDF.type)]
             label = graph.value(s, RDFS.label)
-            self.by_id[str(ident)] = s
+            self.by_id.setdefault(str(ident), []).append(s)
             self.info[s] = {"id": str(ident), "type": types[0] if types else None,
                             "label": str(label) if label else None}
-        self._search_keys = list(self.by_id)
-        self._search_text = [f"{i} {self.info[self.by_id[i]]['label'] or ''}".lower() for i in self._search_keys]
+        self._search_nodes = list(self.info)
+        self._search_text = [f"{v['id']} {v['label'] or ''}".lower() for v in self.info.values()]
         # adjacency over traceability links, built once for explain_path
         self.adj: dict[URIRef, list] = {}
         for p in TRACE_PREDICATES:
@@ -74,11 +76,21 @@ class Tools:
                 self.adj.setdefault(o, []).append((s, p, "backward"))
 
     # ---------------------------------------------------------------- helpers
-    def _node(self, entity_id: str) -> URIRef:
-        node = self.by_id.get(_check_id(entity_id))
-        if node is None:
+    def _node(self, entity_id: str, want_type: str | None = None) -> URIRef:
+        prefix, ident = _check_id(entity_id)
+        nodes = self.by_id.get(ident, [])
+        for t in (prefix, want_type):
+            if t:
+                nodes = [n for n in nodes if self.info[n]["type"] == t]
+        if not nodes:
+            other = self.by_id.get(ident)
+            if other and want_type:
+                raise ToolError(f"'{ident}' is a {self.info[other[0]]['type']}, not a {want_type}.")
             raise ToolError(f"No entity with id '{entity_id}'. Use find_entity(text) to search.")
-        return node
+        if len(nodes) > 1:
+            opts = " or ".join(f"'{self.info[n]['type']}:{ident}'" for n in nodes)
+            raise ToolError(f"'{ident}' is ambiguous: use {opts}.")
+        return nodes[0]
 
     def _provenance(self, s, p, o) -> dict:
         for st in self.g.subjects(RDF.subject, s):
@@ -99,10 +111,10 @@ class Tools:
         if not text or len(text) > 200:
             raise ToolError("text must be 1-200 characters")
         limit = max(1, min(int(limit), 10))
-        if text in self.by_id:  # exact id
-            return {"query": text, "candidates": [{**self.info[self.by_id[text]], "score": 100.0}]}
+        if text in self.by_id:  # exact id (may match several types)
+            return {"query": text, "candidates": [{**self.info[n], "score": 100.0} for n in self.by_id[text]]}
         hits = process.extract(text.lower(), self._search_text, scorer=fuzz.WRatio, limit=limit)
-        return {"query": text, "candidates": [{**self.info[self.by_id[self._search_keys[i]]], "score": round(s, 1)}
+        return {"query": text, "candidates": [{**self.info[self._search_nodes[i]], "score": round(s, 1)}
                                               for _, s, i in hits]}
 
     # ---------------------------------------------------------------- 2. describe
@@ -129,10 +141,8 @@ class Tools:
 
     # ---------------------------------------------------------------- 3. impact_of_change
     def impact_of_change(self, part_id: str) -> dict:
-        node = self._node(part_id)
-        if self.info[node]["type"] != "Part":
-            raise ToolError(f"'{part_id}' is a {self.info[node]['type']}, not a Part.")
-        res = _impact(self.g, part_id)
+        node = self._node(part_id, want_type="Part")
+        res = _impact(self.g, self.info[node]["id"])
         return {
             "part": self.info[node],
             "counts": res["counts"],
@@ -144,9 +154,7 @@ class Tools:
 
     # ---------------------------------------------------------------- 4. open_orders
     def open_orders(self, part_id: str) -> dict:
-        node = self._node(part_id)
-        if self.info[node]["type"] != "Part":
-            raise ToolError(f"'{part_id}' is a {self.info[node]['type']}, not a Part.")
+        node = self._node(part_id, want_type="Part")
         rows = []
         for po in self.g.objects(node, CIA.orderedIn):
             if str(self.g.value(po, CIA.status)) != "OPEN":

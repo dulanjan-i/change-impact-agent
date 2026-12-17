@@ -79,7 +79,7 @@ def test_sparql_rows_capped(built):
 
 
 @pytest.mark.parametrize("call", [("describe", ("x'; DROP",)), ("describe", ("NOPE-1",)),
-                                  ("impact_of_change", ("P-300",)), ("find_entity", ("",))])
+                                  ("impact_of_change", ("P-300",)), ("describe", ("Bogus:C-0012",)), ("find_entity", ("",))])
 def test_bad_inputs_rejected_with_guidance(built, call):
     t, _, _ = built
     with pytest.raises(ToolError):
@@ -117,3 +117,16 @@ def test_real_mcp_client_over_stdio(built):
     payload = res.structured_content or json.loads(res.content[0].text)
     payload = payload.get("result", payload)
     assert payload["counts"]["units"] == 282 and not res.is_error
+
+
+def test_id_collision_between_part_and_lot_is_handled(built):
+    """Regression: evaluation found inductor part L-0002 and production lot L-0002 share an id."""
+    t, _, gt = built
+    assert {c["type"] for c in t.find_entity("L-0002")["candidates"]} == {"Part", "ProductionLot"}
+    r = t.impact_of_change("L-0002")                      # tool knows it needs a Part
+    assert r["part"]["type"] == "Part"
+    assert {i["id"] for i in r["items"]["lots"]} == set(gt["impact"]["L-0002"]["lots"])
+    with pytest.raises(ToolError, match="ambiguous"):
+        t.describe("L-0002")
+    assert t.describe("ProductionLot:L-0002")["type"] == "ProductionLot"
+    assert t.describe("Part:L-0002")["type"] == "Part"

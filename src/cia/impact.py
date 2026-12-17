@@ -15,7 +15,9 @@ import argparse
 import json
 from pathlib import Path
 
-from rdflib import Graph, Literal
+from rdflib import RDF, Graph, Literal, Namespace
+
+CIA = Namespace("https://example.org/cia#")
 from rdflib.plugins.sparql import prepareQuery
 
 PREFIX = "PREFIX cia: <https://example.org/cia#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
@@ -35,7 +37,7 @@ PATHS = {
 
 # prepared once (parsed + optimised), then reused for every part
 _QUERIES = {
-    cat: prepareQuery(PREFIX + "SELECT DISTINCT ?id ?label WHERE { ?part cia:identifier ?pid . "
+    cat: prepareQuery(PREFIX + "SELECT DISTINCT ?id ?label WHERE { ?part a cia:Part ; cia:identifier ?pid . "
                       + pattern + " ?x cia:identifier ?id . OPTIONAL { ?x rdfs:label ?label } }")
     for cat, pattern in PATHS.items()
 }
@@ -43,7 +45,7 @@ _QUERIES = {
 
 def impact_of_change(graph: Graph, part_id: str) -> dict:
     """Full impact set for one part, grouped by type, with counts. Raises KeyError for an unknown part."""
-    if (None, None, Literal(part_id)) not in graph:
+    if not any((s, RDF.type, CIA.Part) in graph for s in graph.subjects(CIA.identifier, Literal(part_id))):
         raise KeyError(f"unknown part id: {part_id}")
     result = {"part_id": part_id, "counts": {}, "items": {}}
     for cat, q in _QUERIES.items():
