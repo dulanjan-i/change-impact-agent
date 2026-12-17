@@ -110,9 +110,12 @@ cia:description a owl:DatatypeProperty ; rdfs:label "description" ; rdfs:domain 
 # We use RDF *reification*: for each fact we also create an rdf:Statement node that
 # points at the triple's subject/predicate/object and carries the three fields below.
 # It is verbose but standard: works in plain rdflib and SPARQL, no special store needed.
+# Entities (a Part, a Plant) carry sourceSystem/sourceRecordId directly on their node.
+# Links (the arrows) carry them on their rdf:Statement node. So no rdfs:domain is declared:
+# a domain of rdf:Statement would make a reasoner wrongly infer "this Part is a Statement".
 cia:sourceSystem a owl:DatatypeProperty ; rdfs:label "source system" ;
-    rdfs:comment "PLM, ERP, MES, FIELD or QUALITY." ; rdfs:domain rdf:Statement ; rdfs:range xsd:string .
+    rdfs:comment "PLM, ERP, MES, FIELD or QUALITY." ; rdfs:range xsd:string .
 cia:sourceRecordId a owl:DatatypeProperty ; rdfs:label "source record id" ;
-    rdfs:comment "Key of the row/object in the source system, e.g. PO-00042 or QR-0007." ; rdfs:domain rdf:Statement ; rdfs:range xsd:string .
+    rdfs:comment "Key of the row/object in the source system, e.g. PO-00042 or QR-0007." ; rdfs:range xsd:string .
 cia:matchConfidence a owl:DatatypeProperty ; rdfs:label "match confidence" ;
-    rdfs:comment "0..1. 1.0 for rule-based/exact matches; fuzzy matches score lower." ; rdfs:domain rdf:Statement ; rdfs:range xsd:decimal .
+    rdfs:comment "0..1. 1.0 for rule-based/exact matches; fuzzy matches score lower." ; rdfs:range xsd:decimal .

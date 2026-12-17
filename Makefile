@@ -1,6 +1,8 @@
-.PHONY: data test er
+.PHONY: data graph test er
 data:
 	python3 scripts/generate_data.py --out data --seed 42
+graph: data
+	PYTHONPATH=src python3 -m cia.build_graph --data data --out build
 test:
 	python3 -m pytest -q
 er:
