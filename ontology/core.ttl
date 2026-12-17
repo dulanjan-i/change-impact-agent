@@ -1,0 +1,118 @@
+# =============================================================================
+# change-impact-agent: core ontology
+#
+# Notation: SUBJECT --property--> OBJECT.
+#
+#   Product --hasComponent--> Assembly --hasComponent--> Part --suppliedBy--> Supplier
+#   Part --orderedIn--> PurchaseOrder --suppliedBy--> Supplier
+#   ProductionLot --usesComponentLot--> PurchaseOrder      (which delivery went into a lot)
+#   Unit --producedIn--> ProductionLot,  Unit --ofProduct--> Product
+#   Unit --installedAt--> Plant --operatedBy--> Customer
+#   QualityIssue --concerns--> Part,   ChangeRequest --proposesChangeTo--> Part
+#
+# Impact of changing a Part = walk these arrows backwards/forwards (src/cia/impact.py).
+# Validation rules (cardinalities) live in a separate SHACL file (ontology/shapes.ttl).
+# =============================================================================
+@prefix cia:  <https://example.org/cia#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/cia> a owl:Ontology ;
+    rdfs:label "Change Impact core ontology" ;
+    rdfs:comment "Synthetic solar-inverter manufacturer: products, parts, suppliers, production, field, quality." .
+
+# ------------------------------------------------------------------ CLASSES
+cia:Item a owl:Class ;
+    rdfs:label "Item" ;
+    rdfs:comment "Anything that can be built from other things. Parent of Product, Assembly, Part. Exists so hasComponent can say Item -> Item." .
+
+cia:Product a owl:Class ; rdfs:subClassOf cia:Item ;
+    rdfs:label "Product" ; rdfs:comment "A sellable inverter model, e.g. Helios 5K. Source: PLM." .
+cia:Assembly a owl:Class ; rdfs:subClassOf cia:Item ;
+    rdfs:label "Assembly" ; rdfs:comment "A sub-module of a product, e.g. DC link. Source: PLM." .
+cia:Part a owl:Class ; rdfs:subClassOf cia:Item ;
+    rdfs:label "Part" ; rdfs:comment "A purchasable component, e.g. capacitor C-0012. Source: PLM (master), ERP, quality refer to it." .
+
+cia:Supplier a owl:Class ;
+    rdfs:label "Supplier" ; rdfs:comment "A real-world company. ERP holds duplicates; entity resolution merges them into one Supplier." .
+cia:PurchaseOrder a owl:Class ;
+    rdfs:label "PurchaseOrder" ; rdfs:comment "One delivery of one part from one supplier. Source: ERP. Has a status OPEN/CLOSED." .
+cia:ProductionLot a owl:Class ;
+    rdfs:label "ProductionLot" ; rdfs:comment "A batch of units built together on a date. Source: MES." .
+cia:Unit a owl:Class ;
+    rdfs:label "Unit" ; rdfs:comment "One physical inverter identified by serial number. Source: MES, located by field service." .
+cia:Plant a owl:Class ;
+    rdfs:label "Plant" ; rdfs:comment "A solar plant where units are installed. Source: field service." .
+cia:Customer a owl:Class ;
+    rdfs:label "Customer" ; rdfs:comment "The company operating plants. Source: field service." .
+cia:ChangeRequest a owl:Class ;
+    rdfs:label "ChangeRequest" ; rdfs:comment "An engineer's proposal to change a part, e.g. swap to a new supplier. Entry point of the demo question." .
+cia:QualityIssue a owl:Class ;
+    rdfs:label "QualityIssue" ; rdfs:comment "A complaint or non-conformance report. Source: quality; part found by fuzzy matching free text." .
+
+# ------------------------------------------------------------------ RELATIONSHIPS
+cia:hasComponent a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "has component" ;
+    rdfs:comment "Transitive: Product has Assembly, Assembly has Part => Product has Part. A reasoner or a SPARQL path (hasComponent+) uses this." ;
+    rdfs:domain cia:Item ; rdfs:range cia:Item .
+
+cia:suppliedBy a owl:ObjectProperty ;
+    rdfs:label "supplied by" ;
+    rdfs:comment "A Part can be supplied by, and a PurchaseOrder is placed with, a Supplier." ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cia:Part cia:PurchaseOrder ) ] ;
+    rdfs:range cia:Supplier .
+
+cia:orderedIn a owl:ObjectProperty ;
+    rdfs:label "ordered in" ; rdfs:comment "Part appears in this purchase order." ;
+    rdfs:domain cia:Part ; rdfs:range cia:PurchaseOrder .
+
+cia:usesComponentLot a owl:ObjectProperty ;
+    rdfs:label "uses component lot" ;
+    rdfs:comment "The production lot consumed components from this purchase-order delivery. This is the traceability link between purchasing and production." ;
+    rdfs:domain cia:ProductionLot ; rdfs:range cia:PurchaseOrder .
+
+cia:ofProduct a owl:ObjectProperty ;
+    rdfs:label "of product" ; rdfs:comment "Which product model a lot or a unit is an instance of." ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cia:ProductionLot cia:Unit ) ] ;
+    rdfs:range cia:Product .
+
+cia:producedIn a owl:ObjectProperty ;
+    rdfs:label "produced in" ; rdfs:domain cia:Unit ; rdfs:range cia:ProductionLot .
+
+cia:installedAt a owl:ObjectProperty ;
+    rdfs:label "installed at" ; rdfs:comment "Unit is installed at a plant. Absent for units still in stock." ;
+    rdfs:domain cia:Unit ; rdfs:range cia:Plant .
+
+cia:operatedBy a owl:ObjectProperty ;
+    rdfs:label "operated by" ; rdfs:domain cia:Plant ; rdfs:range cia:Customer .
+
+cia:concerns a owl:ObjectProperty ;
+    rdfs:label "concerns" ; rdfs:comment "A quality issue is about this part." ;
+    rdfs:domain cia:QualityIssue ; rdfs:range cia:Part .
+
+cia:proposesChangeTo a owl:ObjectProperty ;
+    rdfs:label "proposes change to" ;
+    rdfs:domain cia:ChangeRequest ; rdfs:range cia:Part .
+
+# ------------------------------------------------------------------ SIMPLE ATTRIBUTES
+cia:identifier a owl:DatatypeProperty ; rdfs:label "identifier" ;
+    rdfs:comment "The canonical id after normalisation, e.g. C-0012 or SN-2026-000123." ; rdfs:range xsd:string .
+cia:status a owl:DatatypeProperty ; rdfs:label "status" ; rdfs:domain cia:PurchaseOrder ; rdfs:range xsd:string .
+cia:orderDate a owl:DatatypeProperty ; rdfs:label "order date" ; rdfs:domain cia:PurchaseOrder ; rdfs:range xsd:date .
+cia:producedDate a owl:DatatypeProperty ; rdfs:label "produced date" ; rdfs:domain cia:ProductionLot ; rdfs:range xsd:date .
+cia:region a owl:DatatypeProperty ; rdfs:label "region" ; rdfs:domain cia:Plant ; rdfs:range xsd:string .
+cia:description a owl:DatatypeProperty ; rdfs:label "description" ; rdfs:domain cia:QualityIssue ; rdfs:range xsd:string .
+
+# ------------------------------------------------------------------ PROVENANCE
+# RDF triples cannot carry notes directly ("this triple came from ERP, 0.93 sure").
+# We use RDF *reification*: for each fact we also create an rdf:Statement node that
+# points at the triple's subject/predicate/object and carries the three fields below.
+# It is verbose but standard: works in plain rdflib and SPARQL, no special store needed.
+cia:sourceSystem a owl:DatatypeProperty ; rdfs:label "source system" ;
+    rdfs:comment "PLM, ERP, MES, FIELD or QUALITY." ; rdfs:domain rdf:Statement ; rdfs:range xsd:string .
+cia:sourceRecordId a owl:DatatypeProperty ; rdfs:label "source record id" ;
+    rdfs:comment "Key of the row/object in the source system, e.g. PO-00042 or QR-0007." ; rdfs:domain rdf:Statement ; rdfs:range xsd:string .
+cia:matchConfidence a owl:DatatypeProperty ; rdfs:label "match confidence" ;
+    rdfs:comment "0..1. 1.0 for rule-based/exact matches; fuzzy matches score lower." ; rdfs:domain rdf:Statement ; rdfs:range xsd:decimal .
