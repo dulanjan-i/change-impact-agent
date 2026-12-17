@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "change-impact": {
+      "command": "python3",
+      "args": ["-m", "cia.server"],
+      "env": { "PYTHONPATH": "src" }
+    }
+  }
+}
