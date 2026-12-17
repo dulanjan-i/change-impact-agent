@@ -1,0 +1,65 @@
+# =============================================================================
+# SHACL shapes: what valid data must look like.
+# The ontology (core.ttl) says what things MEAN; these shapes say what the data MUST satisfy.
+# Run before the agent sees the graph; violations go to build/shacl_report.txt.
+# =============================================================================
+@prefix cia: <https://example.org/cia#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix shapes: <https://example.org/cia/shapes#> .
+
+# A Unit is one physical inverter: built in exactly one lot, of exactly one product, installed at most once.
+shapes:UnitShape a sh:NodeShape ; sh:targetClass cia:Unit ;
+    sh:property [ sh:path cia:ofProduct ; sh:class cia:Product ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Unit must have exactly one Product" ] ;
+    sh:property [ sh:path cia:producedIn ; sh:class cia:ProductionLot ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Unit must be produced in exactly one ProductionLot" ] ;
+    sh:property [ sh:path cia:installedAt ; sh:class cia:Plant ; sh:maxCount 1 ;
+                  sh:message "Unit cannot be installed at more than one Plant" ] ;
+    sh:property [ sh:path cia:identifier ; sh:pattern "^SN-\\d{4}-\\d{6}$" ; sh:minCount 1 ;
+                  sh:message "Unit serial must be canonical SN-YYYY-NNNNNN" ] .
+
+# Every purchase order is placed with exactly one supplier and has a valid status and date.
+shapes:PurchaseOrderShape a sh:NodeShape ; sh:targetClass cia:PurchaseOrder ;
+    sh:property [ sh:path cia:suppliedBy ; sh:class cia:Supplier ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "PurchaseOrder must have exactly one Supplier" ] ;
+    sh:property [ sh:path cia:status ; sh:in ( "OPEN" "CLOSED" ) ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "PurchaseOrder status must be OPEN or CLOSED" ] ;
+    sh:property [ sh:path cia:orderDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "PurchaseOrder needs exactly one order date" ] ;
+    sh:property [ sh:path [ sh:inversePath cia:orderedIn ] ; sh:class cia:Part ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "PurchaseOrder must be for exactly one Part" ] .
+
+# Every part has a canonical id and is used somewhere in the bill of materials.
+shapes:PartShape a sh:NodeShape ; sh:targetClass cia:Part ;
+    sh:property [ sh:path cia:identifier ; sh:pattern "^[A-Z]-\\d{4}$" ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Part id must be canonical like C-0012" ] ;
+    sh:property [ sh:path [ sh:inversePath cia:hasComponent ] ; sh:class cia:Assembly ; sh:minCount 1 ;
+                  sh:message "Part must be used in at least one Assembly" ] .
+
+shapes:LotShape a sh:NodeShape ; sh:targetClass cia:ProductionLot ;
+    sh:property [ sh:path cia:ofProduct ; sh:class cia:Product ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "ProductionLot must build exactly one Product" ] ;
+    sh:property [ sh:path cia:producedDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "ProductionLot needs exactly one ISO produced date" ] ;
+    sh:property [ sh:path cia:usesComponentLot ; sh:class cia:PurchaseOrder ;
+                  sh:message "Lot components must point at PurchaseOrders" ] .
+
+shapes:PlantShape a sh:NodeShape ; sh:targetClass cia:Plant ;
+    sh:property [ sh:path cia:operatedBy ; sh:class cia:Customer ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Plant must be operated by exactly one Customer" ] .
+
+shapes:QualityShape a sh:NodeShape ; sh:targetClass cia:QualityIssue ;
+    sh:property [ sh:path cia:concerns ; sh:class cia:Part ; sh:maxCount 1 ;
+                  sh:message "QualityIssue concerns at most one Part (ambiguous ones go to review, not here)" ] .
+
+# Provenance notes must be complete and sane.
+shapes:StatementShape a sh:NodeShape ; sh:targetClass rdf:Statement ;
+    sh:property [ sh:path cia:sourceSystem ; sh:in ( "PLM" "ERP" "MES" "FIELD" "QUALITY" ) ; sh:minCount 1 ;
+                  sh:message "Statement needs a known source system" ] ;
+    sh:property [ sh:path cia:sourceRecordId ; sh:minCount 1 ; sh:message "Statement needs a source record id" ] ;
+    sh:property [ sh:path cia:matchConfidence ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:minExclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "matchConfidence must be in (0, 1]" ] .

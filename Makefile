@@ -3,6 +3,7 @@ data:
 	python3 scripts/generate_data.py --out data --seed 42
 graph: data
 	PYTHONPATH=src python3 -m cia.build_graph --data data --out build
+	PYTHONPATH=src python3 -m cia.validate --build build
 test:
 	python3 -m pytest -q
 er:
