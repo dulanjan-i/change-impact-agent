@@ -7,6 +7,7 @@ name = "change-impact-agent"
 version = "0.1.0"
 description = "Ontology-grounded agent for engineering change impact (synthetic demo)"
 requires-python = ">=3.11"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = ["rdflib>=7", "rapidfuzz>=3", "pyshacl>=0.26", "mcp>=2"]
 
 [project.optional-dependencies]

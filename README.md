@@ -175,3 +175,7 @@ See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). In short:
   - not tuning the generator after seeing results
 - **The repo history shows the process:** one commit per step, a separate fix commit for the bug evaluation found, and CI on every push.
 
+
+## License
+
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See the [LICENSE](LICENSE) file for full details.
