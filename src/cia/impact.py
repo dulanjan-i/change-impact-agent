@@ -16,9 +16,9 @@ import json
 from pathlib import Path
 
 from rdflib import RDF, Graph, Literal, Namespace
+from rdflib.plugins.sparql import prepareQuery
 
 CIA = Namespace("https://example.org/cia#")
-from rdflib.plugins.sparql import prepareQuery
 
 PREFIX = "PREFIX cia: <https://example.org/cia#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
 

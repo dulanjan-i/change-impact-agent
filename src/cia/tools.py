@@ -11,9 +11,9 @@ from __future__ import annotations
 import re
 from collections import deque
 
+from rapidfuzz import fuzz, process
 from rdflib import RDF, RDFS, Graph, Literal, URIRef
 from rdflib.plugins.sparql import prepareQuery
-from rapidfuzz import fuzz, process
 
 from .build_graph import CIA
 from .impact import impact_of_change as _impact

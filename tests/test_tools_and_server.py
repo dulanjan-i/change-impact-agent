@@ -5,13 +5,13 @@ import os
 import sys
 from pathlib import Path
 
+import generate_data as g
 import pytest
 
-import generate_data as g
 from cia.adapters import load_all
 from cia.build_graph import build
 from cia.resolve import resolve_all
-from cia.tools import MAX_ITEMS, MAX_SPARQL_ROWS, Tools, ToolError
+from cia.tools import MAX_ITEMS, MAX_SPARQL_ROWS, ToolError, Tools
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,8 +89,12 @@ def test_bad_inputs_rejected_with_guidance(built, call):
 def test_graph_unchanged_after_all_tools(built):
     t, _, gt = built
     before = len(t.g)
-    t.find_entity("cap"); t.describe("C-0012"); t.impact_of_change("C-0012"); t.open_orders("C-0012")
-    t.explain_path("C-0012", gt["impact"]["C-0012"]["plants"][0]); t.sparql_select("SELECT * WHERE { ?s ?p ?o } LIMIT 5")
+    t.find_entity("cap")
+    t.describe("C-0012")
+    t.impact_of_change("C-0012")
+    t.open_orders("C-0012")
+    t.explain_path("C-0012", gt["impact"]["C-0012"]["plants"][0])
+    t.sparql_select("SELECT * WHERE { ?s ?p ?o } LIMIT 5")
     assert len(t.g) == before
 
 

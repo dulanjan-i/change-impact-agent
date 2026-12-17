@@ -2,9 +2,9 @@
 import json
 import re
 
+import generate_data as g
 import pytest
 
-import generate_data as g
 from cia.adapters import load_all
 from cia.normalise import norm_date, norm_lot_id, norm_part_id, norm_serial, supplier_key
 

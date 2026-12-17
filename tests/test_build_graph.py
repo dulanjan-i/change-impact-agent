@@ -1,12 +1,12 @@
 """Graph build tests: the graph holds every entity, every link has provenance, and C-0012's chain is connected."""
 import json
 
+import generate_data as g
 import pytest
 from rdflib import RDF, Graph, URIRef
 
-import generate_data as g
 from cia.adapters import load_all
-from cia.build_graph import CIA, build, uri
+from cia.build_graph import CIA, build
 from cia.resolve import resolve_all
 
 PFX = "PREFIX cia:<https://example.org/cia#> PREFIX rdf:<http://www.w3.org/1999/02/22-rdf-syntax-ns#> "

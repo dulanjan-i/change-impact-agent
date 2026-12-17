@@ -2,6 +2,7 @@
 import json
 
 import generate_data as g
+
 from cia.adapters import load_all
 from cia.build_graph import build
 from cia.evaluate import gold_questions, run, to_markdown

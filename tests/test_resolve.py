@@ -1,9 +1,9 @@
 """Entity resolution tests: invariants of the resolver. Numbers are reported by `make er`, not asserted as targets."""
 import json
 
+import generate_data as g
 import pytest
 
-import generate_data as g
 from cia import resolve
 from cia.adapters import load_all
 from cia.evaluation import quality_scores, supplier_pair_scores

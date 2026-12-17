@@ -1,8 +1,8 @@
 """Validation tests: the real graph conforms, and deliberately broken data is caught (a validator that never fails proves nothing)."""
+import generate_data as g
 import pytest
 from rdflib import Literal
 
-import generate_data as g
 from cia.adapters import load_all
 from cia.build_graph import CIA, build, uri
 from cia.resolve import resolve_all

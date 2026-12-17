@@ -14,7 +14,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-from .tools import Tools, ToolError
+from .tools import ToolError, Tools
 
 INSTRUCTIONS = """You answer engineering change-impact questions for a (synthetic) solar-inverter manufacturer.
 Data comes from five systems (PLM, ERP, MES, FIELD service, QUALITY) joined into one validated knowledge graph.

@@ -1,9 +1,9 @@
 """Impact query tests: the impact query returns the TRUE set, for every part, in every category."""
 import json
 
+import generate_data as g
 import pytest
 
-import generate_data as g
 from cia.adapters import load_all
 from cia.build_graph import build
 from cia.impact import impact_of_change

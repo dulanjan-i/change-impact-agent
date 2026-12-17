@@ -1,7 +1,7 @@
 """Ontology tests: the ontology parses and contains the expected classes, relations and provenance fields."""
 from pathlib import Path
 
-from rdflib import Graph, Namespace, RDF, RDFS, OWL
+from rdflib import OWL, RDF, RDFS, Graph, Namespace
 
 CIA = Namespace("https://example.org/cia#")
 TTL = Path(__file__).resolve().parents[1] / "ontology" / "core.ttl"
