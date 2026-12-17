@@ -1,4 +1,4 @@
-.PHONY: data graph test er impact serve
+.PHONY: data graph test er impact serve eval
 data:
 	python3 scripts/generate_data.py --out data --seed 42
 graph: data
@@ -12,3 +12,5 @@ impact:
 	PYTHONPATH=src python3 -m cia.impact $(PART) --build build
 serve:
 	PYTHONPATH=src python3 -m cia.server
+eval: graph
+	PYTHONPATH=src python3 -m cia.evaluate --data data --build build --out eval

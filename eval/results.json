@@ -1,0 +1,165 @@
+{
+ "entity_resolution": {
+  "thresholds": {
+   "accept": 85,
+   "margin": 5,
+   "review": 70
+  },
+  "suppliers": {
+   "pairs_predicted": 16,
+   "pairs_true": 16,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "quality_links": {
+   "reports": 60,
+   "accepted": 60,
+   "correct": 60,
+   "precision": 1.0,
+   "recall": 1.0,
+   "review_queue": 0,
+   "review_queue_candidate_correct": 0,
+   "unmatched": 0
+  }
+ },
+ "gold_questions": [
+  {
+   "id": "Q01",
+   "part_id": "C-0012",
+   "category": "plants",
+   "answer_key_field": "plants",
+   "question": "Which plants are affected if C-0012 changes?",
+   "expected": 122,
+   "returned": 122,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q02",
+   "part_id": "C-0010",
+   "category": "customers",
+   "answer_key_field": "customers",
+   "question": "Which customers must be informed if C-0010 changes?",
+   "expected": 12,
+   "returned": 12,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q03",
+   "part_id": "L-0002",
+   "category": "lots",
+   "answer_key_field": "lots",
+   "question": "Which production lots used L-0002?",
+   "expected": 6,
+   "returned": 6,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q04",
+   "part_id": "M-0006",
+   "category": "units",
+   "answer_key_field": "units",
+   "question": "Which serial units contain M-0006?",
+   "expected": 829,
+   "returned": 829,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q05",
+   "part_id": "Q-0005",
+   "category": "products",
+   "answer_key_field": "products",
+   "question": "Which products contain Q-0005?",
+   "expected": 2,
+   "returned": 2,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q06",
+   "part_id": "R-0001",
+   "category": "assemblies",
+   "answer_key_field": "assemblies",
+   "question": "Which assemblies contain R-0001?",
+   "expected": 1,
+   "returned": 1,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q07",
+   "part_id": "U-0003",
+   "category": "open_orders",
+   "answer_key_field": "open_pos",
+   "question": "Which purchase orders for U-0003 are still open?",
+   "expected": 1,
+   "returned": 1,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q08",
+   "part_id": "X-0016",
+   "category": "suppliers",
+   "answer_key_field": "suppliers",
+   "question": "Which suppliers deliver X-0016?",
+   "expected": 1,
+   "returned": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recall_vs_approved_list": 1.0
+  },
+  {
+   "id": "Q09",
+   "part_id": "C-0012",
+   "category": "units",
+   "answer_key_field": "units",
+   "question": "Which serial units contain C-0012?",
+   "expected": 282,
+   "returned": 282,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q10",
+   "part_id": "C-0010",
+   "category": "products",
+   "answer_key_field": "products",
+   "question": "Which products contain C-0010?",
+   "expected": 1,
+   "returned": 1,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q11",
+   "part_id": "L-0002",
+   "category": "assemblies",
+   "answer_key_field": "assemblies",
+   "question": "Which assemblies contain L-0002?",
+   "expected": 1,
+   "returned": 1,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  {
+   "id": "Q12",
+   "part_id": "M-0006",
+   "category": "open_orders",
+   "answer_key_field": "open_pos",
+   "question": "Which purchase orders for M-0006 are still open?",
+   "expected": 0,
+   "returned": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ ],
+ "gold_macro": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "n": 12
+ }
+}
