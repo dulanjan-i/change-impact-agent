@@ -13,6 +13,8 @@ from pathlib import Path
 
 from rapidfuzz import fuzz, process
 
+from .normalise import supplier_key
+
 ACCEPT = 85
 MARGIN = 5
 REVIEW = 70
@@ -69,9 +71,11 @@ def resolve_suppliers(erp_suppliers: list[dict]) -> tuple[list[dict], list[dict]
 
 
 def _canonical(names: list[str]) -> str:
-    """Pick the cleanest spelling: mixed case, no stray punctuation."""
+    """Pick the cleanest spelling: mixed case, no stray punctuation, legal form kept
+    ('Solar Parts Europe BV' beats 'Solar Parts Europe')."""
     def ugly(n):
-        return (n == n.upper()) + (n == n.lower()) + n.endswith(".") + (" ." in n) + ("G.m.b.H." in n)
+        return ((n == n.upper()) + (n == n.lower()) + n.endswith(".") + (" ." in n) + ("G.m.b.H." in n)
+                + (supplier_key(n) == n.lower().strip()))  # no legal suffix left => less complete
     return sorted(set(names), key=lambda n: (ugly(n), n))[0]
 
 
